@@ -14,7 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          category: string
+          contact: string
+          created_at: string
+          description: string
+          id: string
+          is_sold: boolean
+          name: string
+          photo_url: string | null
+          price: number
+          quantity: string
+          unit: string
+          updated_at: string
+          user_id: string
+          village: string
+        }
+        Insert: {
+          category: string
+          contact?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_sold?: boolean
+          name: string
+          photo_url?: string | null
+          price?: number
+          quantity?: string
+          unit?: string
+          updated_at?: string
+          user_id: string
+          village?: string
+        }
+        Update: {
+          category?: string
+          contact?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_sold?: boolean
+          name?: string
+          photo_url?: string | null
+          price?: number
+          quantity?: string
+          unit?: string
+          updated_at?: string
+          user_id?: string
+          village?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          district: string
+          full_name: string
+          id: string
+          preferred_language: string
+          state: string
+          updated_at: string
+          village: string
+        }
+        Insert: {
+          created_at?: string
+          district?: string
+          full_name?: string
+          id: string
+          preferred_language?: string
+          state?: string
+          updated_at?: string
+          village?: string
+        }
+        Update: {
+          created_at?: string
+          district?: string
+          full_name?: string
+          id?: string
+          preferred_language?: string
+          state?: string
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
+      schemes: {
+        Row: {
+          benefits: string
+          category: string
+          created_at: string
+          description: string
+          eligibility_notes: string
+          eligibility_states: string[]
+          eligible_categories: string[]
+          eligible_occupations: string[]
+          how_to_apply: string[]
+          id: string
+          max_land_acres: number | null
+          name: string
+          official_url: string
+          short_name: string
+        }
+        Insert: {
+          benefits?: string
+          category: string
+          created_at?: string
+          description: string
+          eligibility_notes?: string
+          eligibility_states?: string[]
+          eligible_categories?: string[]
+          eligible_occupations?: string[]
+          how_to_apply?: string[]
+          id?: string
+          max_land_acres?: number | null
+          name: string
+          official_url?: string
+          short_name?: string
+        }
+        Update: {
+          benefits?: string
+          category?: string
+          created_at?: string
+          description?: string
+          eligibility_notes?: string
+          eligibility_states?: string[]
+          eligible_categories?: string[]
+          eligible_occupations?: string[]
+          how_to_apply?: string[]
+          id?: string
+          max_land_acres?: number | null
+          name?: string
+          official_url?: string
+          short_name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

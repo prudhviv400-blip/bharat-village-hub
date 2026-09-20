@@ -71,6 +71,7 @@ export type Database = {
           district: string
           full_name: string
           id: string
+          phone: string
           preferred_language: string
           state: string
           updated_at: string
@@ -81,6 +82,7 @@ export type Database = {
           district?: string
           full_name?: string
           id: string
+          phone?: string
           preferred_language?: string
           state?: string
           updated_at?: string
@@ -91,6 +93,7 @@ export type Database = {
           district?: string
           full_name?: string
           id?: string
+          phone?: string
           preferred_language?: string
           state?: string
           updated_at?: string
@@ -146,6 +149,30 @@ export type Database = {
           name?: string
           official_url?: string
           short_name?: string
+        }
+        Relationships: []
+      }
+      ui_translations: {
+        Row: {
+          cache_key: string
+          created_at: string
+          id: string
+          language: string
+          strings: Json
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          id?: string
+          language: string
+          strings?: Json
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          id?: string
+          language?: string
+          strings?: Json
         }
         Relationships: []
       }

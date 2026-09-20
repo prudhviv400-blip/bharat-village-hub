@@ -5,17 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Rural Roots design system — minimalist.
- * White background, near-black text, one green accent, Inter, 16px+ body.
+ * Rural Roots — Minimalism Style Guide.
+ * Cream page, dark green text, sage icons, sand dividers, brown accents.
+ * Playfair Display headings, Lato body, Noto fonts for Indian scripts.
  */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --font-sans: "Lato", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil",
+    "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati",
+    "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Nastaliq Urdu", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -32,100 +36,103 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sage: var(--sage);
+  --color-sand: var(--sand);
+  --color-brown: var(--brown);
+  --color-chart-1: var(--primary);
+  --color-chart-2: var(--sage);
+  --color-chart-3: var(--brown);
+  --color-chart-4: var(--sand);
+  --color-chart-5: var(--muted-foreground);
+  --color-sidebar: var(--card);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.01 150);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 150);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 150);
-  --primary: oklch(0.52 0.15 150);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0.01 150);
-  --secondary-foreground: oklch(0.18 0.01 150);
-  --muted: oklch(0.965 0.004 150);
-  --muted-foreground: oklch(0.5 0.01 150);
-  --accent: oklch(0.95 0.04 150);
-  --accent-foreground: oklch(0.35 0.12 150);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(1 0 0);
-  --warning: oklch(0.96 0.05 80);
-  --warning-foreground: oklch(0.42 0.1 60);
-  --border: oklch(0.92 0.005 150);
-  --input: oklch(0.9 0.005 150);
-  --ring: oklch(0.52 0.15 150);
-  --chart-1: oklch(0.52 0.15 150);
-  --chart-2: oklch(0.7 0.12 150);
-  --chart-3: oklch(0.4 0.1 150);
-  --chart-4: oklch(0.8 0.08 150);
-  --chart-5: oklch(0.6 0.14 150);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.18 0.01 150);
-  --sidebar-primary: oklch(0.52 0.15 150);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.95 0.04 150);
-  --sidebar-accent-foreground: oklch(0.35 0.12 150);
-  --sidebar-border: oklch(0.92 0.005 150);
-  --sidebar-ring: oklch(0.52 0.15 150);
+  --radius: 2px;
+  --background: #f5f2eb;
+  --foreground: #2f3a2e;
+  --card: #fbfaf6;
+  --card-foreground: #2f3a2e;
+  --popover: #fbfaf6;
+  --popover-foreground: #2f3a2e;
+  --primary: #2f3a2e;
+  --primary-foreground: #f5f2eb;
+  --secondary: #ebe7dc;
+  --secondary-foreground: #2f3a2e;
+  --muted: #ebe7dc;
+  --muted-foreground: #56634f;
+  --accent: #ebe7dc;
+  --accent-foreground: #2f3a2e;
+  --destructive: #8c3a2b;
+  --destructive-foreground: #f5f2eb;
+  --border: #d9d3c4;
+  --input: #c8c1b2;
+  --ring: #6b7d62;
+  --sage: #6b7d62;
+  --sand: #c8c1b2;
+  --brown: #8a6b4f;
 }
 
 .dark {
-  --background: oklch(0.15 0.01 150);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.19 0.01 150);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.19 0.01 150);
-  --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.7 0.15 150);
-  --primary-foreground: oklch(0.15 0.01 150);
-  --secondary: oklch(0.25 0.01 150);
-  --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.25 0.01 150);
-  --muted-foreground: oklch(0.7 0.01 150);
-  --accent: oklch(0.28 0.05 150);
-  --accent-foreground: oklch(0.85 0.1 150);
-  --destructive: oklch(0.65 0.2 27);
-  --destructive-foreground: oklch(1 0 0);
-  --warning: oklch(0.3 0.05 80);
-  --warning-foreground: oklch(0.85 0.1 80);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.15 150);
-  --chart-1: oklch(0.7 0.15 150);
-  --chart-2: oklch(0.6 0.12 150);
-  --chart-3: oklch(0.8 0.1 150);
-  --chart-4: oklch(0.5 0.1 150);
-  --chart-5: oklch(0.65 0.14 150);
-  --sidebar: oklch(0.19 0.01 150);
-  --sidebar-foreground: oklch(0.97 0 0);
-  --sidebar-primary: oklch(0.7 0.15 150);
-  --sidebar-primary-foreground: oklch(0.15 0.01 150);
-  --sidebar-accent: oklch(0.28 0.05 150);
-  --sidebar-accent-foreground: oklch(0.85 0.1 150);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.15 150);
+  --background: #1a201a;
+  --foreground: #f0ece1;
+  --card: #232a22;
+  --card-foreground: #f0ece1;
+  --popover: #232a22;
+  --popover-foreground: #f0ece1;
+  --primary: #6b7d62;
+  --primary-foreground: #f0ece1;
+  --secondary: #232a22;
+  --secondary-foreground: #f0ece1;
+  --muted: #232a22;
+  --muted-foreground: #b3b8aa;
+  --accent: #2b332a;
+  --accent-foreground: #f0ece1;
+  --destructive: #b4573f;
+  --destructive-foreground: #f0ece1;
+  --border: #3a4238;
+  --input: #3a4238;
+  --ring: #8fa383;
+  --sage: #8fa383;
+  --sand: #4a5147;
+  --brown: #b08c68;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1a201a;
+    --foreground: #f0ece1;
+    --card: #232a22;
+    --card-foreground: #f0ece1;
+    --popover: #232a22;
+    --popover-foreground: #f0ece1;
+    --primary: #6b7d62;
+    --primary-foreground: #f0ece1;
+    --secondary: #232a22;
+    --secondary-foreground: #f0ece1;
+    --muted: #232a22;
+    --muted-foreground: #b3b8aa;
+    --accent: #2b332a;
+    --accent-foreground: #f0ece1;
+    --destructive: #b4573f;
+    --destructive-foreground: #f0ece1;
+    --border: #3a4238;
+    --input: #3a4238;
+    --ring: #8fa383;
+    --sage: #8fa383;
+    --sand: #4a5147;
+    --brown: #b08c68;
+  }
 }
 
 @layer base {
@@ -134,7 +141,7 @@
   }
 
   html {
-    font-size: 17px;
+    font-size: 18px;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -142,37 +149,120 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  [dir="rtl"] body {
+    font-family: "Noto Nastaliq Urdu", var(--font-sans);
+    line-height: 2;
   }
 }
 
 @utility tap {
   min-height: 3rem;
-  min-width: 3rem;
+  display: flex;
+  align-items: center;
 }
 
-@utility card-link {
+/* Small uppercase section label with wide tracking. */
+@utility label-eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-muted-foreground);
+  font-weight: 700;
+}
+
+/* Thin divider list: rows separated by hairlines, no boxes. */
+@utility row {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 1.125rem;
-  border-radius: var(--radius-xl);
-  background-color: var(--color-secondary);
+  width: 100%;
+  padding: 1rem 0;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
   color: var(--color-foreground);
-  transition: background-color 150ms ease;
-  &:active {
-    background-color: var(--color-accent);
+}
+
+@utility field {
+  width: 100%;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  padding: 0.75rem 0.875rem;
+  font-size: 1rem;
+  color: var(--color-foreground);
+  min-height: 3rem;
+  &:focus {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -1px;
   }
 }
 
-@utility icon-tile {
-  display: flex;
+@utility btn-primary {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-accent);
-  color: var(--color-accent-foreground);
-  flex-shrink: 0;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 2px;
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 700;
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-input);
+  background-color: transparent;
+  color: var(--color-foreground);
+  font-weight: 700;
+}
+
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-muted-foreground);
+  font-size: 0.9rem;
+}
+
+@utility chip-on {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.9rem;
+  font-weight: 700;
 }

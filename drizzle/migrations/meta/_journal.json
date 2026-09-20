@@ -8,6 +8,13 @@
       "when": 1789789831355,
       "tag": "0000_rural_roots_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789888623375,
+      "tag": "0001_add_phone_and_ui_translations",
+      "breakpoints": true
     }
   ]
 }

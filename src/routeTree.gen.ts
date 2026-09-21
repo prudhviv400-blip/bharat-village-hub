@@ -11,7 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as MarketIndexRouteImport } from './routes/market.index'
+import { Route as MarketAddRouteImport } from './routes/market.add'
+import { Route as MarketMineRouteImport } from './routes/market.mine'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,39 +27,86 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketRoute = MarketRouteImport.update({
+  id: '/market',
+  path: '/market',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketIndexRoute = MarketIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketAddRoute = MarketAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketMineRoute = MarketMineRouteImport.update({
+  id: '/mine',
+  path: '/mine',
+  getParentRoute: () => MarketRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/market': typeof MarketRouteWithChildren
   '/profile': typeof ProfileRoute
+  '/market/add': typeof MarketAddRoute
+  '/market/mine': typeof MarketMineRoute
+  '/market/': typeof MarketIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/profile': typeof ProfileRoute
+  '/market/add': typeof MarketAddRoute
+  '/market/mine': typeof MarketMineRoute
+  '/market': typeof MarketIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/market': typeof MarketRouteWithChildren
   '/profile': typeof ProfileRoute
+  '/market/add': typeof MarketAddRoute
+  '/market/mine': typeof MarketMineRoute
+  '/market/': typeof MarketIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/profile'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/market'
+    | '/profile'
+    | '/market/add'
+    | '/market/mine'
+    | '/market/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/profile'
-  id: '__root__' | '/' | '/auth' | '/profile'
+  to: '/' | '/auth' | '/profile' | '/market/add' | '/market/mine' | '/market'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/market'
+    | '/profile'
+    | '/market/add'
+    | '/market/mine'
+    | '/market/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  MarketRoute: typeof MarketRouteWithChildren
   ProfileRoute: typeof ProfileRoute
 }
 
@@ -75,6 +126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/market': {
+      id: '/market'
+      path: '/market'
+      fullPath: '/market'
+      preLoaderRoute: typeof MarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -82,12 +140,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/market/': {
+      id: '/market/'
+      path: '/'
+      fullPath: '/market/'
+      preLoaderRoute: typeof MarketIndexRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/add': {
+      id: '/market/add'
+      path: '/add'
+      fullPath: '/market/add'
+      preLoaderRoute: typeof MarketAddRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/mine': {
+      id: '/market/mine'
+      path: '/mine'
+      fullPath: '/market/mine'
+      preLoaderRoute: typeof MarketMineRouteImport
+      parentRoute: typeof MarketRoute
+    }
   }
 }
+
+interface MarketRouteChildren {
+  MarketAddRoute: typeof MarketAddRoute
+  MarketMineRoute: typeof MarketMineRoute
+  MarketIndexRoute: typeof MarketIndexRoute
+}
+
+const MarketRouteChildren: MarketRouteChildren = {
+  MarketAddRoute: MarketAddRoute,
+  MarketMineRoute: MarketMineRoute,
+  MarketIndexRoute: MarketIndexRoute,
+}
+
+const MarketRouteWithChildren =
+  MarketRoute._addFileChildren(MarketRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  MarketRoute: MarketRouteWithChildren,
   ProfileRoute: ProfileRoute,
 }
 export const routeTree = rootRouteImport

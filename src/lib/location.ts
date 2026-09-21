@@ -26,7 +26,7 @@ export async function reverseGeocode(lat: number, lon: number): Promise<UserLoca
   );
   const d = (await res.json()) as { locality?: string; city?: string; principalSubdivision?: string };
   const place = d.locality || d.city || "Your area";
-  return { lat, lon, name: [place, d.principalSubdivision].filter(Boolean).join(", "), state: d.principalSubdivision };
+  return { lat, lon, name: [place, d.principalSubdivision].filter(Boolean).join(", "), ...(d.principalSubdivision ? { state: d.principalSubdivision } : {}) };
 }
 
 export async function geocode(query: string): Promise<UserLocation | null> {
@@ -36,7 +36,7 @@ export async function geocode(query: string): Promise<UserLocation | null> {
   const d = (await res.json()) as { results?: { latitude: number; longitude: number; name: string; admin1?: string }[] };
   const r = d.results?.[0];
   if (!r) return null;
-  return { lat: r.latitude, lon: r.longitude, name: [r.name, r.admin1].filter(Boolean).join(", "), state: r.admin1 };
+  return { lat: r.latitude, lon: r.longitude, name: [r.name, r.admin1].filter(Boolean).join(", "), ...(r.admin1 ? { state: r.admin1 } : {}) };
 }
 
 export function useLocation() {

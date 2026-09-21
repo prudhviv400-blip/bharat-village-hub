@@ -1,27 +1,26 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SignInPanel } from "@/components/SignInPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/lib/profile";
+import { useI18n } from "@/lib/i18n";
 import { indianStates } from "@/lib/crops";
 import { languages } from "@/lib/config";
+import { languageNames } from "@/lib/languages";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
       { title: "Profile — Rural Roots" },
-      { name: "description", content: "Your name, village, district, state and preferred language." },
+      { name: "description", content: "Your name, village, district, state, phone and preferred language." },
       { property: "og:title", content: "Profile — Rural Roots" },
-      { property: "og:description", content: "Manage your Rural Roots profile." },
+      { property: "og:description", content: "Manage your Rural Roots profile and language." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,8 +31,16 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const { user, loading, signOut } = useAuth();
   const { data: profile } = useProfile(user?.id);
+  const { t, setLanguage, setState: setAppState } = useI18n();
   const qc = useQueryClient();
-  const [form, setForm] = useState({ full_name: "", village: "", district: "", state: "", preferred_language: "English" });
+  const [form, setForm] = useState({
+    full_name: "",
+    village: "",
+    district: "",
+    state: "",
+    phone: "",
+    preferred_language: "English",
+  });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -43,6 +50,7 @@ function ProfilePage() {
         village: profile.village,
         district: profile.district,
         state: profile.state,
+        phone: profile.phone,
         preferred_language: profile.preferred_language,
       });
     }
@@ -51,14 +59,8 @@ function ProfilePage() {
   if (!loading && !user) {
     return (
       <AppShell>
-        <PageHeader title="Profile" />
-        <div className="rounded-xl bg-secondary p-5">
-          <p className="text-lg font-medium">You are not signed in</p>
-          <p className="mt-1 text-muted-foreground">Sign in to save your details and sell products.</p>
-          <Button asChild size="lg" className="mt-4 w-full">
-            <Link to="/auth" search={{ next: "/profile" }}>Log in or sign up</Link>
-          </Button>
-        </div>
+        <PageHeader title={t("profile.title")} subtitle={t("profile.guestHelp")} />
+        <SignInPanel heading={t("profile.guest")} help={t("profile.guestHelp")} />
       </AppShell>
     );
   }
@@ -69,46 +71,81 @@ function ProfilePage() {
     setSaving(true);
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...form });
     setSaving(false);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Profile saved");
-      qc.invalidateQueries({ queryKey: ["profile", user.id] });
+    if (error) {
+      toast.error(error.message);
+      return;
     }
+    toast.success(t("profile.saved"));
+    if (form.state) setAppState(form.state);
+    setLanguage(form.preferred_language);
+    void qc.invalidateQueries({ queryKey: ["profile", user.id] });
   };
 
-  const field = (key: keyof typeof form, label: string) => (
-    <div className="space-y-2">
-      <Label htmlFor={key} className="text-base">{label}</Label>
-      <Input id={key} className="h-12 text-base" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+  const text = (key: "full_name" | "village" | "district" | "phone", label: string) => (
+    <div>
+      <label htmlFor={key} className="label-eyebrow">
+        {label}
+      </label>
+      <input
+        id={key}
+        className="field mt-2"
+        inputMode={key === "phone" ? "tel" : "text"}
+        value={form[key]}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+      />
     </div>
   );
 
   return (
     <AppShell>
-      <PageHeader title="Profile" subtitle={user?.email ?? ""} />
+      <PageHeader title={t("profile.title")} subtitle={user?.email ?? ""} />
       <form onSubmit={save} className="space-y-5">
-        {field("full_name", "Full name")}
-        {field("village", "Village")}
-        {field("district", "District")}
-        <div className="space-y-2">
-          <Label className="text-base">State</Label>
-          <Select value={form.state} onValueChange={(v) => setForm({ ...form, state: v })}>
-            <SelectTrigger className="h-12 text-base"><SelectValue placeholder="Select state" /></SelectTrigger>
-            <SelectContent>{indianStates.map((s) => <SelectItem key={s} value={s} className="text-base">{s}</SelectItem>)}</SelectContent>
-          </Select>
+        {text("full_name", t("profile.fullName"))}
+        {text("village", t("profile.village"))}
+        {text("district", t("profile.district"))}
+        <div>
+          <label htmlFor="state" className="label-eyebrow">
+            {t("common.state")}
+          </label>
+          <select
+            id="state"
+            className="field mt-2"
+            value={form.state}
+            onChange={(e) => setForm({ ...form, state: e.target.value })}
+          >
+            <option value="">{t("common.chooseState")}</option>
+            {indianStates.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
         </div>
-        <div className="space-y-2">
-          <Label className="text-base">Preferred language</Label>
-          <Select value={form.preferred_language} onValueChange={(v) => setForm({ ...form, preferred_language: v })}>
-            <SelectTrigger className="h-12 text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>{languages.map((l) => <SelectItem key={l} value={l} className="text-base">{l}</SelectItem>)}</SelectContent>
-          </Select>
+        {text("phone", t("profile.phone"))}
+        <div>
+          <label htmlFor="lang" className="label-eyebrow">
+            {t("profile.preferredLanguage")}
+          </label>
+          <select
+            id="lang"
+            className="field mt-2"
+            value={form.preferred_language}
+            onChange={(e) => setForm({ ...form, preferred_language: e.target.value })}
+          >
+            {languages.map((l) => (
+              <option key={l} value={l}>
+                {languageNames[l] ?? l}
+              </option>
+            ))}
+          </select>
         </div>
-        <Button type="submit" size="lg" className="w-full" disabled={saving}>{saving ? "Saving…" : "Save profile"}</Button>
+        <button type="submit" className="btn-primary w-full" disabled={saving}>
+          {saving ? t("common.saving") : t("common.save")}
+        </button>
       </form>
-      <Button variant="ghost" className="mt-8 w-full text-muted-foreground" onClick={() => signOut()}>
-        <LogOut strokeWidth={1.5} /> Log out
-      </Button>
+      <button type="button" className="tap mt-10 w-full justify-center gap-2 text-muted-foreground" onClick={() => void signOut()}>
+        <LogOut strokeWidth={1.5} className="size-5" /> {t("auth.signOut")}
+      </button>
     </AppShell>
   );
 }

@@ -14,19 +14,15 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex items-start gap-2">
+    <header className="mb-7 flex items-start gap-2">
       {back && (
-        <Link
-          to="/"
-          aria-label="Back to home"
-          className="tap -ml-3 flex items-center justify-center rounded-full text-foreground"
-        >
+        <Link to="/" aria-label="Back" className="tap -ms-2 text-foreground">
           <ChevronLeft strokeWidth={1.5} className="size-7" />
         </Link>
       )}
       <div className="flex-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-3xl">{title}</h1>
+        {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
       </div>
       {action}
     </header>

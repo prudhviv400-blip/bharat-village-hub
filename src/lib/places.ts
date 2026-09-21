@@ -44,26 +44,30 @@ export async function fetchPlaces(lat: number, lon: number, amenities: string[],
   const d = (await res.json()) as {
     elements: { id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
   };
-  return d.elements
-    .map((e) => {
-      const plat = e.lat ?? e.center?.lat;
-      const plon = e.lon ?? e.center?.lon;
-      const t = e.tags ?? {};
-      if (plat == null || plon == null || !t.name) return null;
-      const address = [t["addr:street"], t["addr:village"] || t["addr:city"], t["addr:district"]].filter(Boolean).join(", ");
-      return {
-        id: String(e.id),
-        name: t.name,
-        type: labels[t.amenity] ?? t.amenity,
-        lat: plat,
-        lon: plon,
-        phone: t.phone || t["contact:phone"],
-        address: address || undefined,
-        distanceKm: distance(lat, lon, plat, plon),
-      } satisfies Place;
-    })
-    .filter((p): p is Place => p !== null)
-    .sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
+  const places: Place[] = [];
+  for (const e of d.elements) {
+    const plat = e.lat ?? e.center?.lat;
+    const plon = e.lon ?? e.center?.lon;
+    const t = e.tags ?? {};
+    const name = t["name"];
+    const amenity = t["amenity"] ?? "";
+    if (plat == null || plon == null || !name) continue;
+    const address = [t["addr:street"], t["addr:village"] || t["addr:city"], t["addr:district"]]
+      .filter(Boolean)
+      .join(", ");
+    const phone = t["phone"] || t["contact:phone"];
+    places.push({
+      id: String(e.id),
+      name,
+      type: labels[amenity] ?? amenity,
+      lat: plat,
+      lon: plon,
+      distanceKm: distance(lat, lon, plat, plon),
+      ...(phone ? { phone } : {}),
+      ...(address ? { address } : {}),
+    });
+  }
+  return places.sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
 }
 
 export function usePlaces(kind: "health" | "education", lat?: number, lon?: number) {

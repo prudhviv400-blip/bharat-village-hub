@@ -58,3 +58,18 @@ export function suggestCrops(season: Season, state?: string) {
 }
 
 export const indianStates = [...north, ...south, ...east, ...west, "Jammu and Kashmir", "Ladakh", "Sikkim", "Meghalaya", "Manipur", "Mizoram", "Nagaland", "Tripura", "Arunachal Pradesh", "Puducherry", "Chandigarh", "Andaman and Nicobar Islands", "Lakshadweep", "Dadra and Nagar Haveli and Daman and Diu"].sort();
+
+/** The next season to plan for: Kharif (Jun–Jul), Rabi (Oct–Dec), Zaid (Feb–Mar). */
+export function nextSeason(date = new Date()): Season {
+  const m = date.getMonth() + 1;
+  if (m >= 1 && m <= 3) return "Zaid";
+  if (m >= 4 && m <= 7) return "Kharif";
+  if (m >= 8 && m <= 12) return "Rabi";
+  return "Kharif";
+}
+
+export function seasonWhenKey(season: Season): "season.kharifWhen" | "season.rabiWhen" | "season.zaidWhen" {
+  if (season === "Kharif") return "season.kharifWhen";
+  if (season === "Rabi") return "season.rabiWhen";
+  return "season.zaidWhen";
+}

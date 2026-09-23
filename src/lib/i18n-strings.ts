@@ -192,7 +192,7 @@ export type StringKey = keyof typeof en;
 export type Strings = Partial<Record<StringKey, string>>;
 
 // Version the cache so edits to the English dictionary trigger a re-translation.
-export const STRINGS_VERSION = "v1";
+export const STRINGS_VERSION = "v2";
 
 // Ready-made translations for navigation and Home so those are instant on
 // first load, in every language, before the AI helper fills in the rest.

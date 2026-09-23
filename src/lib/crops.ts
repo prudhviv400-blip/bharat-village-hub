@@ -73,3 +73,42 @@ export function seasonWhenKey(season: Season): "season.kharifWhen" | "season.rab
   if (season === "Rabi") return "season.rabiWhen";
   return "season.zaidWhen";
 }
+
+/** General fallback crop list per state/UT, shown before AI advice is requested. */
+export const stateCrops: Record<string, string[]> = {
+  "Andhra Pradesh": ["Paddy", "Groundnut", "Cotton", "Chilli", "Maize", "Bengal gram"],
+  "Arunachal Pradesh": ["Paddy", "Maize", "Millet", "Ginger", "Orange", "Pulses"],
+  "Assam": ["Paddy", "Tea", "Jute", "Mustard", "Potato", "Banana"],
+  "Bihar": ["Paddy", "Wheat", "Maize", "Lentil", "Potato", "Sugarcane"],
+  "Chandigarh": ["Wheat", "Maize", "Vegetables", "Fodder", "Mustard", "Pulses"],
+  "Chhattisgarh": ["Paddy", "Chana", "Maize", "Soybean", "Groundnut", "Urad"],
+  "Dadra and Nagar Haveli and Daman and Diu": ["Paddy", "Ragi", "Pulses", "Mango", "Coconut", "Vegetables"],
+  "Delhi": ["Wheat", "Vegetables", "Mustard", "Bajra", "Fodder", "Flowers"],
+  "Goa": ["Paddy", "Coconut", "Cashew", "Arecanut", "Mango", "Pulses"],
+  "Gujarat": ["Cotton", "Groundnut", "Wheat", "Bajra", "Castor", "Cumin"],
+  "Haryana": ["Wheat", "Paddy", "Mustard", "Bajra", "Sugarcane", "Cotton"],
+  "Himachal Pradesh": ["Wheat", "Maize", "Apple", "Potato", "Barley", "Peas"],
+  "Jammu and Kashmir": ["Paddy", "Maize", "Apple", "Saffron", "Mustard", "Walnut"],
+  "Jharkhand": ["Paddy", "Maize", "Arhar", "Wheat", "Potato", "Vegetables"],
+  "Karnataka": ["Ragi", "Paddy", "Maize", "Sugarcane", "Cotton", "Arecanut"],
+  "Kerala": ["Coconut", "Paddy", "Rubber", "Banana", "Pepper", "Tapioca"],
+  "Ladakh": ["Barley", "Wheat", "Peas", "Apricot", "Potato", "Vegetables"],
+  "Lakshadweep": ["Coconut", "Vegetables", "Banana", "Breadfruit", "Pulses", "Tubers"],
+  "Madhya Pradesh": ["Soybean", "Wheat", "Chana", "Paddy", "Mustard", "Cotton"],
+  "Maharashtra": ["Cotton", "Soybean", "Jowar", "Sugarcane", "Onion", "Arhar"],
+  "Manipur": ["Paddy", "Maize", "Pulses", "Pineapple", "Ginger", "Vegetables"],
+  "Meghalaya": ["Paddy", "Maize", "Potato", "Turmeric", "Ginger", "Orange"],
+  "Mizoram": ["Paddy", "Maize", "Ginger", "Banana", "Turmeric", "Pulses"],
+  "Nagaland": ["Paddy", "Maize", "Millet", "Pulses", "Ginger", "Potato"],
+  "Odisha": ["Paddy", "Ragi", "Groundnut", "Arhar", "Mustard", "Jute"],
+  "Puducherry": ["Paddy", "Groundnut", "Sugarcane", "Pulses", "Coconut", "Vegetables"],
+  "Punjab": ["Wheat", "Paddy", "Maize", "Cotton", "Mustard", "Potato"],
+  "Rajasthan": ["Bajra", "Mustard", "Wheat", "Chana", "Guar", "Groundnut"],
+  "Sikkim": ["Maize", "Paddy", "Cardamom", "Ginger", "Buckwheat", "Vegetables"],
+  "Tamil Nadu": ["Paddy", "Groundnut", "Sugarcane", "Banana", "Cotton", "Millets"],
+  "Telangana": ["Paddy", "Cotton", "Maize", "Chilli", "Turmeric", "Bengal gram"],
+  "Tripura": ["Paddy", "Jute", "Rubber", "Pineapple", "Potato", "Pulses"],
+  "Uttar Pradesh": ["Wheat", "Paddy", "Sugarcane", "Potato", "Mustard", "Arhar"],
+  "Uttarakhand": ["Wheat", "Paddy", "Mandua", "Potato", "Soybean", "Apple"],
+  "West Bengal": ["Paddy", "Jute", "Potato", "Mustard", "Maize", "Vegetables"],
+};

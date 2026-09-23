@@ -77,8 +77,17 @@ export const en = {
   "agri.fallback": "Common crops in this state",
   "agri.imd": "IMD weather website",
   "agri.kcc": "Kisan Call Centre 1800-180-1551",
+  "agri.place": "Your place",
+  "agri.error": "Could not get advice right now. Please try again.",
+  "agri.noAdvice": "Get advice to see crops chosen for your place and season.",
+  "agri.today": "Today",
+  "agri.links": "More help",
+  "agri.tipsKharif": "Sow with the first good rains. Keep drainage channels open and watch for stem borer and leaf blight.",
+  "agri.tipsRabi": "Sow on time after the monsoon. Give the first irrigation about 20 days after sowing and guard against frost.",
+  "agri.tipsZaid": "Only take a short summer crop if irrigation is sure. Mulch the soil and irrigate early morning or evening.",
   "agri.disclaimer":
     "This advice is general. Please confirm with your local agriculture officer or Krishi Vigyan Kendra before sowing.",
+
 
   "health.title": "Health",
   "health.subtitle": "Emergency numbers and care near you.",

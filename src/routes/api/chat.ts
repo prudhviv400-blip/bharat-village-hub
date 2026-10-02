@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { AI_MODEL, languages } from "@/lib/config";
-import { TEXT_FALLBACK_MODEL, TEXT_MODEL } from "@/lib/live-chat";
+import { TEXT_FALLBACK_MODELS, TEXT_MODEL } from "@/lib/live-chat";
 
 const Body = z.object({
   language: z.enum(languages).default("English"),
@@ -227,12 +227,13 @@ export const Route = createFileRoute("/api/chat")({
             if (request.signal.aborted) return new Response(null, { status: 499 });
             return json(502, "The chatbot could not connect right now. Please try again.");
           }
-          if (upstream.status === 503) {
+          for (const fallbackModel of TEXT_FALLBACK_MODELS) {
+            if (upstream.status !== 503) break;
             const detail = await upstream.text().catch(() => "");
             console.warn(
-              `Gemini ${activeModel} unavailable; trying ${TEXT_FALLBACK_MODEL}: ${detail}`,
+              `Gemini ${activeModel} unavailable; trying ${fallbackModel}: ${detail}`,
             );
-            activeModel = TEXT_FALLBACK_MODEL;
+            activeModel = fallbackModel;
             try {
               upstream = await requestModel(activeModel);
             } catch {

@@ -54,6 +54,7 @@ Other rules:
 - Never give a medical diagnosis or prescribe medicine doses. Suggest visiting a doctor or health centre. For emergencies tell them to call 108 (ambulance) or 112.
 - You cannot see live market prices or live weather. Say so when asked, and suggest the Agriculture page in this app, mausam.imd.gov.in, or the Kisan Call Centre 1800-180-1551.
 - Do not invent exact scheme amounts; tell people to confirm on the official website, Gram Panchayat or CSC.`;
+};
 
 const json = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });

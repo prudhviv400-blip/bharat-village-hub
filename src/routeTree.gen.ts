@@ -20,6 +20,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SchemesRouteImport } from './routes/schemes'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiLiveTokenRouteImport } from './routes/api/live-token'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketAddRouteImport } from './routes/market.add'
 import { Route as MarketMineRouteImport } from './routes/market.mine'
@@ -79,6 +80,11 @@ const ApiLiveTokenRoute = ApiLiveTokenRouteImport.update({
   path: '/api/live-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -98,7 +104,7 @@ const MarketMineRoute = MarketMineRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agriculture': typeof AgricultureRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/chat': typeof ChatRoute
   '/education': typeof EducationRoute
   '/health': typeof HealthRoute
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
   '/api/live-token': typeof ApiLiveTokenRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -114,7 +121,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agriculture': typeof AgricultureRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/chat': typeof ChatRoute
   '/education': typeof EducationRoute
   '/health': typeof HealthRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
   '/api/live-token': typeof ApiLiveTokenRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market': typeof MarketIndexRoute
@@ -130,7 +138,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agriculture': typeof AgricultureRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/chat': typeof ChatRoute
   '/education': typeof EducationRoute
   '/health': typeof HealthRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
   '/api/live-token': typeof ApiLiveTokenRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/schemes'
     | '/api/chat'
     | '/api/live-token'
+    | '/auth/reset-password'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/schemes'
     | '/api/chat'
     | '/api/live-token'
+    | '/auth/reset-password'
     | '/market/add'
     | '/market/mine'
     | '/market'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/schemes'
     | '/api/chat'
     | '/api/live-token'
+    | '/auth/reset-password'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -196,7 +208,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgricultureRoute: typeof AgricultureRoute
-  AuthRoute: typeof AuthRoute
+  AuthRoute: typeof AuthRouteWithChildren
   ChatRoute: typeof ChatRoute
   EducationRoute: typeof EducationRoute
   HealthRoute: typeof HealthRoute
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLiveTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/market/': {
       id: '/market/'
       path: '/'
@@ -310,6 +329,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthRouteChildren {
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 interface MarketRouteChildren {
   MarketAddRoute: typeof MarketAddRoute
   MarketMineRoute: typeof MarketMineRoute
@@ -328,7 +357,7 @@ const MarketRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgricultureRoute: AgricultureRoute,
-  AuthRoute: AuthRoute,
+  AuthRoute: AuthRouteWithChildren,
   ChatRoute: ChatRoute,
   EducationRoute: EducationRoute,
   HealthRoute: HealthRoute,

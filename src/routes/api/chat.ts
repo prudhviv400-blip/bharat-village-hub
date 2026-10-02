@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { AI_MODEL, languages } from "@/lib/config";
-import { TEXT_MODEL } from "@/lib/live-chat";
+import { TEXT_FALLBACK_MODEL, TEXT_MODEL } from "@/lib/live-chat";
 
 const Body = z.object({
   language: z.enum(languages).default("English"),
@@ -202,10 +202,9 @@ export const Route = createFileRoute("/api/chat")({
         if (provider === "gemini") {
           const apiKey = process.env["GEMINI_API_KEY"];
           if (!apiKey) return json(500, "The chatbot is not set up yet.");
-          let upstream: Response;
-          try {
-            upstream = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:streamGenerateContent?alt=sse`,
+          const requestModel = (model: string) =>
+            fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
               {
                 method: "POST",
                 signal: request.signal,
@@ -220,18 +219,39 @@ export const Route = createFileRoute("/api/chat")({
                 }),
               },
             );
+          let activeModel = TEXT_MODEL;
+          let upstream: Response;
+          try {
+            upstream = await requestModel(activeModel);
           } catch {
             if (request.signal.aborted) return new Response(null, { status: 499 });
             return json(502, "The chatbot could not connect right now. Please try again.");
           }
+          if (upstream.status === 503) {
+            const detail = await upstream.text().catch(() => "");
+            console.warn(
+              `Gemini ${activeModel} unavailable; trying ${TEXT_FALLBACK_MODEL}: ${detail}`,
+            );
+            activeModel = TEXT_FALLBACK_MODEL;
+            try {
+              upstream = await requestModel(activeModel);
+            } catch {
+              if (request.signal.aborted) return new Response(null, { status: 499 });
+              return json(502, "The chatbot could not connect right now. Please try again.");
+            }
+          }
           if (!upstream.ok || !upstream.body) {
             const detail = await upstream.text().catch(() => "");
-            console.error(`Gemini text request failed [${upstream.status}]: ${detail}`);
+            console.error(
+              `Gemini text request failed on ${activeModel} [${upstream.status}]: ${detail}`,
+            );
             if (upstream.status === 429)
               return json(
                 429,
                 "The free chatbot limit has been reached for now. Please try again later.",
               );
+            if (upstream.status === 503)
+              return json(503, "Gemini is temporarily busy. Please try again in a minute.");
             return json(502, "The chatbot could not reply right now. Please try again.");
           }
           return new Response(geminiTextStream(upstream.body), {

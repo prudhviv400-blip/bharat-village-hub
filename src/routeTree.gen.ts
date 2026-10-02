@@ -18,6 +18,7 @@ import { Route as HealthRouteImport } from './routes/health'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SchemesRouteImport } from './routes/schemes'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketAddRouteImport } from './routes/market.add'
 import { Route as MarketMineRouteImport } from './routes/market.mine'
@@ -67,6 +68,11 @@ const SchemesRoute = SchemesRouteImport.update({
   path: '/schemes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/market': typeof MarketRouteWithChildren
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
+  '/api/chat': typeof ApiChatRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/health': typeof HealthRoute
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
+  '/api/chat': typeof ApiChatRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market': typeof MarketIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/market': typeof MarketRouteWithChildren
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
+  '/api/chat': typeof ApiChatRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/schemes'
+    | '/api/chat'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/health'
     | '/profile'
     | '/schemes'
+    | '/api/chat'
     | '/market/add'
     | '/market/mine'
     | '/market'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/schemes'
+    | '/api/chat'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   MarketRoute: typeof MarketRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   SchemesRoute: typeof SchemesRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchemesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/market/': {
       id: '/market/'
       path: '/'
@@ -295,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketRoute: MarketRouteWithChildren,
   ProfileRoute: ProfileRoute,
   SchemesRoute: SchemesRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

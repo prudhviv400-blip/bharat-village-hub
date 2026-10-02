@@ -186,9 +186,13 @@ export const en = {
   "chat.stop": "Stop",
   "chat.voice": "Speak",
   "chat.listening": "Listening",
-  "chat.starter1": "Which crop should I sow this season?",
+  "chat.starter1": "Which crop should I grow this season?",
   "chat.starter2": "How do I apply for PM-KISAN?",
-  "chat.starter3": "How can I sell my vegetables at a better price?",
+  "chat.starter3": "Where is the nearest hospital?",
+  "chat.download": "Download conversation",
+  "chat.empty": "Ask a question, or tap one below.",
+  "chat.thinking": "Thinking",
+  "chat.error": "The chatbot could not reply right now. Please try again.",
   "chat.note": "For emergencies call 108 or 112. The chatbot cannot see live prices or weather.",
 
   "auth.signIn": "Sign in",
@@ -217,7 +221,7 @@ export type StringKey = keyof typeof en;
 export type Strings = Partial<Record<StringKey, string>>;
 
 // Version the cache so edits to the English dictionary trigger a re-translation.
-export const STRINGS_VERSION = "v4";
+export const STRINGS_VERSION = "v5";
 
 // Ready-made translations for navigation and Home so those are instant on
 // first load, in every language, before the AI helper fills in the rest.

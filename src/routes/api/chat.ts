@@ -50,7 +50,7 @@ Language rules (most important):
 - If the user's latest message is clearly in another language, answer in that language. Try to understand and answer in any language the user uses; do not restrict yourself to a fixed language list. If you cannot understand, ask a short clarification in ${language}.
 Other rules:
 - Use simple, short, plain-text sentences. No markdown, no bullet symbols, no headings, no bold.
-- Keep replies short (about 3 to 6 sentences) unless the user asks for more detail.
+- Keep the first reply brief: 1 to 3 short sentences. Add detail only if the user asks.
 - Never give a medical diagnosis or prescribe medicine doses. Suggest visiting a doctor or health centre. For emergencies tell them to call 108 (ambulance) or 112.
 - You cannot see live market prices or live weather. Say so when asked, and suggest the Agriculture page in this app, mausam.imd.gov.in, or the Kisan Call Centre 1800-180-1551.
 - Do not invent exact scheme amounts; tell people to confirm on the official website, Gram Panchayat or CSC.`;
@@ -215,7 +215,7 @@ export const Route = createFileRoute("/api/chat")({
                     role: message.role === "assistant" ? "model" : "user",
                     parts: [{ text: message.content }],
                   })),
-                  generationConfig: { maxOutputTokens: 1024, temperature: 0.4 },
+                  generationConfig: { maxOutputTokens: 384, temperature: 0.4 },
                 }),
               },
             );

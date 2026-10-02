@@ -19,6 +19,7 @@ import { Route as MarketRouteImport } from './routes/market'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SchemesRouteImport } from './routes/schemes'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiLiveTokenRouteImport } from './routes/api/live-token'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketAddRouteImport } from './routes/market.add'
 import { Route as MarketMineRouteImport } from './routes/market.mine'
@@ -73,6 +74,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLiveTokenRoute = ApiLiveTokenRouteImport.update({
+  id: '/api/live-token',
+  path: '/api/live-token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market': typeof MarketIndexRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/schemes': typeof SchemesRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/market/add': typeof MarketAddRoute
   '/market/mine': typeof MarketMineRoute
   '/market/': typeof MarketIndexRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/schemes'
     | '/api/chat'
+    | '/api/live-token'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/schemes'
     | '/api/chat'
+    | '/api/live-token'
     | '/market/add'
     | '/market/mine'
     | '/market'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/schemes'
     | '/api/chat'
+    | '/api/live-token'
     | '/market/add'
     | '/market/mine'
     | '/market/'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SchemesRoute: typeof SchemesRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiLiveTokenRoute: typeof ApiLiveTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -266,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/live-token': {
+      id: '/api/live-token'
+      path: '/api/live-token'
+      fullPath: '/api/live-token'
+      preLoaderRoute: typeof ApiLiveTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/market/': {
       id: '/market/'
       path: '/'
@@ -316,6 +336,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SchemesRoute: SchemesRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiLiveTokenRoute: ApiLiveTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

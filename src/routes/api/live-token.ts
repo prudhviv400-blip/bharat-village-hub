@@ -61,18 +61,16 @@ export const Route = createFileRoute("/api/live-token")({
             signal: request.signal,
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             body: JSON.stringify({
-              authToken: {
-                uses: 1,
-                expireTime: new Date(now + 10 * 60_000).toISOString(),
-                newSessionExpireTime: new Date(now + 60_000).toISOString(),
-                bidiGenerateContentSetup: {
-                  model: `models/${LIVE_MODEL}`,
-                  generationConfig: { responseModalities: ["AUDIO"] },
-                  inputAudioTranscription: {},
-                  outputAudioTranscription: {},
-                  systemInstruction: {
-                    parts: [{ text: liveChatInstructions(parsed.data.language) }],
-                  },
+              uses: 1,
+              expireTime: new Date(now + 10 * 60_000).toISOString(),
+              newSessionExpireTime: new Date(now + 60_000).toISOString(),
+              bidiGenerateContentSetup: {
+                model: `models/${LIVE_MODEL}`,
+                generationConfig: { responseModalities: ["AUDIO"] },
+                inputAudioTranscription: {},
+                outputAudioTranscription: {},
+                systemInstruction: {
+                  parts: [{ text: liveChatInstructions(parsed.data.language) }],
                 },
               },
             }),

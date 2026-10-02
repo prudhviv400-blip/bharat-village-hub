@@ -82,12 +82,14 @@ export const en = {
   "agri.noAdvice": "Get advice to see crops chosen for your place and season.",
   "agri.today": "Today",
   "agri.links": "More help",
-  "agri.tipsKharif": "Sow with the first good rains. Keep drainage channels open and watch for stem borer and leaf blight.",
-  "agri.tipsRabi": "Sow on time after the monsoon. Give the first irrigation about 20 days after sowing and guard against frost.",
-  "agri.tipsZaid": "Only take a short summer crop if irrigation is sure. Mulch the soil and irrigate early morning or evening.",
+  "agri.tipsKharif":
+    "Sow with the first good rains. Keep drainage channels open and watch for stem borer and leaf blight.",
+  "agri.tipsRabi":
+    "Sow on time after the monsoon. Give the first irrigation about 20 days after sowing and guard against frost.",
+  "agri.tipsZaid":
+    "Only take a short summer crop if irrigation is sure. Mulch the soil and irrigate early morning or evening.",
   "agri.disclaimer":
     "This advice is general. Please confirm with your local agriculture officer or Krishi Vigyan Kendra before sowing.",
-
 
   "health.title": "Health",
   "health.subtitle": "Emergency numbers and care near you.",
@@ -193,7 +195,8 @@ export const en = {
   "chat.empty": "Ask a question, or tap one below.",
   "chat.thinking": "Thinking",
   "chat.error": "The chatbot could not reply right now. Please try again.",
-  "chat.note": "For emergencies call 108 or 112. The chatbot cannot see live prices or weather.",
+  "chat.note":
+    "Voice chats send audio to Google Gemini. On the free tier, Google may use chat content to improve its products. Do not share sensitive personal details. For emergencies call 108 or 112. The chatbot cannot see live prices or weather.",
 
   "auth.signIn": "Sign in",
   "auth.signUp": "Sign up",
@@ -221,7 +224,7 @@ export type StringKey = keyof typeof en;
 export type Strings = Partial<Record<StringKey, string>>;
 
 // Version the cache so edits to the English dictionary trigger a re-translation.
-export const STRINGS_VERSION = "v5";
+export const STRINGS_VERSION = "v6";
 
 // Ready-made translations for navigation and Home so those are instant on
 // first load, in every language, before the AI helper fills in the rest.

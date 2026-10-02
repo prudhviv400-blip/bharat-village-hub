@@ -86,7 +86,10 @@ export const Route = createFileRoute("/api/live-token")({
         }
 
         if (!upstream.ok) {
-          console.error(`Gemini Live token creation failed [${upstream.status}]`);
+          // Google returns actionable validation details for token-creation
+          // errors. Keep them server-side so the public UI never sees them.
+          const detail = (await upstream.text().catch(() => "")).slice(0, 1200);
+          console.error(`Gemini Live token creation failed [${upstream.status}]: ${detail}`);
           return new Response(
             JSON.stringify({ error: "Could not start voice chat. Please try again." }),
             { status: upstream.status === 429 ? 429 : 502 },

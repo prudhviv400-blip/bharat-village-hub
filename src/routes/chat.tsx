@@ -189,7 +189,7 @@ function ChatPage() {
       >
         <input
           className="field min-w-0 flex-1"
-          placeholder={listening ? t("chat.listening") : t("chat.placeholder")}
+          placeholder={listening ? `${t("chat.listening")}…` : t("chat.placeholder")}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           dir="auto"

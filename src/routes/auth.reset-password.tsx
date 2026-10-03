@@ -5,7 +5,6 @@ import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
 
 const passwordSchema = z
   .object({
@@ -32,36 +31,53 @@ export const Route = createFileRoute("/auth/reset-password")({
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [updated, setUpdated] = useState(false);
 
   useEffect(() => {
-    const checkSession = async () => {
+    let mounted = true;
+
+    const checkRecoverySession = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
 
+      if (!mounted) return;
+
       if (session) {
         setReady(true);
       }
+
+      setChecking(false);
     };
 
-    void checkSession();
+    void checkRecoverySession();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+
+      if (event === "PASSWORD_RECOVERY" && session) {
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
       if (session) {
         setReady(true);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const updatePassword = async (e: React.FormEvent) => {
@@ -119,7 +135,7 @@ function ResetPasswordPage() {
     );
   }
 
-  if (!ready && !user) {
+  if (checking) {
     return (
       <AppShell hideNav>
         <div className="mt-6">
@@ -136,6 +152,36 @@ function ResetPasswordPage() {
           <p className="mt-3 text-muted-foreground">
             Please wait while we verify your password reset session.
           </p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!ready) {
+    return (
+      <AppShell hideNav>
+        <div className="mt-6">
+          <Logo />
+        </div>
+
+        <div className="mt-10 max-w-md">
+          <p className="label-eyebrow">Password reset</p>
+
+          <h1 className="mt-2 text-2xl font-semibold">
+            Reset link unavailable
+          </h1>
+
+          <p className="mt-3 text-muted-foreground">
+            This password reset link is missing or has expired. Please request
+            a new reset link.
+          </p>
+
+          <Link
+            to="/auth"
+            className="btn-primary mt-6 flex w-full justify-center"
+          >
+            Back to sign in
+          </Link>
         </div>
       </AppShell>
     );
@@ -187,7 +233,7 @@ function ResetPasswordPage() {
               className="field mt-2"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm new password"
+              placeholder="Confirm password"
             />
           </div>
 
@@ -209,4 +255,4 @@ function ResetPasswordPage() {
       </div>
     </AppShell>
   );
-}
+}s

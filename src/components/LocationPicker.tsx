@@ -20,7 +20,14 @@ export function LocationPicker() {
   return (
     <section className="rounded-xl bg-secondary p-4">
       <p className="text-sm text-muted-foreground">Your location</p>
-      <p className="text-lg font-medium">{location ? location.name : "Not set"}</p>
+      <div className="text-lg font-medium">
+  {location ? location.name : "Not set"}
+</div>
+{location && (
+  <p className="mt-1 text-xs text-muted-foreground">
+    GPS: {location.lat.toFixed(6)}, {location.lon.toFixed(6)}
+  </p>
+)}
       <div className="mt-3 flex flex-col gap-2">
         <Button variant="outline" onClick={detect} disabled={detecting} className="w-full">
           <LocateFixed strokeWidth={1.5} /> {detecting ? "Detecting…" : "Detect my location"}

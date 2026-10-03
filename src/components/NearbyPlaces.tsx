@@ -37,7 +37,14 @@ export function LocationField() {
         <MapPin strokeWidth={1.5} className="size-5 text-sage" />
         {detecting ? t("common.detecting") : t("common.useLocation")}
       </button>
-      {location && <p className="mt-3 text-sm text-muted-foreground">{location.name}</p>}
+      {location && (
+  <div className="mt-3 text-sm text-muted-foreground">
+    <p>{location.name}</p>
+    <p className="mt-1 text-xs">
+      GPS: {location.lat.toFixed(6)}, {location.lon.toFixed(6)}
+    </p>
+  </div>
+)}
       {error && <p className="mt-2 text-sm text-muted-foreground">{error}</p>}
     </section>
   );

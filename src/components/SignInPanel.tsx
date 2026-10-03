@@ -31,7 +31,10 @@ export function SignInPanel({ heading, help }: { heading?: string; help?: string
       setBusy(true);
 
       const { error } = await supabase.auth.resetPasswordForEmail(form.email, {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
+        redirectTo:
+  window.location.hostname === "bharat-village-ijqz3d6gz-rural-roots.vercel.app"
+    ? "https://bharat-village-ijqz3d6gz-rural-roots.vercel.app/auth/reset-password"
+    : `${window.location.origin}/auth/reset-password`,
       });
 
       if (error) {

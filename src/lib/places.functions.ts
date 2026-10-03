@@ -3,18 +3,47 @@ import { z } from "zod";
 
 const selectors: Record<string, string[]> = {
   hospitals: ['nwr["amenity"="hospital"]'],
-  phc: ['nwr["amenity"="clinic"]', 'nwr["healthcare"="centre"]', 'nwr["amenity"="doctors"]'],
-  pharmacy: ['nwr["amenity"="pharmacy"]', 'nwr["healthcare"="pharmacy"]'],
-  blood: ['nwr["healthcare"="blood_donation"]', 'nwr["healthcare"="blood_bank"]', 'nwr["name"~"blood bank",i]'],
+
+  phc: [
+    'nwr["amenity"="clinic"]',
+    'nwr["healthcare"="centre"]',
+    'nwr["amenity"="doctors"]',
+  ],
+
+  pharmacy: [
+    'nwr["amenity"="pharmacy"]',
+    'nwr["healthcare"="pharmacy"]',
+  ],
+
+  blood: [
+    'nwr["healthcare"="blood_donation"]',
+    'nwr["healthcare"="blood_bank"]',
+    'nwr["name"~"blood bank",i]',
+  ],
+
   vet: ['nwr["amenity"="veterinary"]'],
+
   schools: ['nwr["amenity"="school"]'],
+
   govSchools: [
     'nwr["amenity"="school"]["operator:type"~"government|public",i]',
     'nwr["amenity"="school"]["name"~"government|govt|zphs|zilla|mpups|kendriya|navodaya|sarkari",i]',
   ],
-  colleges: ['nwr["amenity"="college"]', 'nwr["amenity"="university"]'],
-  iti: ['nwr["name"~"ITI|industrial training|skill|polytechnic",i]["amenity"]', 'nwr["amenity"="training"]'],
-  anganwadi: ['nwr["name"~"anganwadi|anganvadi",i]', 'nwr["amenity"="kindergarten"]'],
+
+  colleges: [
+    'nwr["amenity"="college"]',
+    'nwr["amenity"="university"]',
+  ],
+
+  iti: [
+    'nwr["name"~"ITI|industrial training|skill|polytechnic",i]["amenity"]',
+    'nwr["amenity"="training"]',
+  ],
+
+  anganwadi: [
+    'nwr["name"~"anganwadi|anganvadi",i]',
+    'nwr["amenity"="kindergarten"]',
+  ],
 };
 
 const Input = z.object({
@@ -33,63 +62,284 @@ export type NearbyPlace = {
   address?: string;
 };
 
-function distance(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const r = (d: number) => (d * Math.PI) / 180;
-  const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+/**
+ * Straight-line distance.
+ * Used as a fallback if road routing fails.
+ */
+function straightLineDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+) {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+  const a =
+    Math.sin(toRadians(lat2 - lat1) / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+      Math.cos(toRadians(lat2)) *
+      Math.sin(toRadians(lon2 - lon1) / 2) ** 2;
+
+  return (
+    6371 *
+    2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  );
 }
 
-const cache = new Map<string, { at: number; data: NearbyPlace[] }>();
+/**
+ * Get driving distance from OSRM.
+ *
+ * If OSRM fails for any reason, use straight-line distance
+ * instead of breaking the entire nearby-places page.
+ */
+async function roadDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+) {
+  try {
+    const url =
+      `https://router.project-osrm.org/route/v1/driving/` +
+      `${lon1},${lat1};${lon2},${lat2}` +
+      `?overview=false`;
 
-export const getNearbyPlaces = createServerFn({ method: "POST" })
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      throw new Error(`OSRM request failed: ${res.status}`);
+    }
+
+    const data = (await res.json()) as {
+      routes?: {
+        distance?: number;
+      }[];
+    };
+
+    const meters = data.routes?.[0]?.distance;
+
+    if (typeof meters !== "number") {
+      throw new Error("No route distance returned");
+    }
+
+    return meters / 1000;
+  } catch (error) {
+    console.error(
+      "Road routing failed, using straight-line distance:",
+      error,
+    );
+
+    return straightLineDistance(
+      lat1,
+      lon1,
+      lat2,
+      lon2,
+    );
+  }
+}
+
+const cache = new Map<
+  string,
+  {
+    at: number;
+    data: NearbyPlace[];
+  }
+>();
+
+export const getNearbyPlaces = createServerFn({
+  method: "POST",
+})
   .inputValidator((d) => Input.parse(d))
   .handler(async ({ data }): Promise<NearbyPlace[]> => {
+    /**
+     * Cache nearby-place results for one hour.
+     *
+     * Coordinates are rounded to 2 decimal places so nearby
+     * requests can reuse the same cached Overpass result.
+     */
     const key = `${data.category}:${data.lat.toFixed(2)}:${data.lon.toFixed(2)}`;
-    const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.data;
 
+    const hit = cache.get(key);
+
+    if (hit && Date.now() - hit.at < 60 * 60 * 1000) {
+      return hit.data;
+    }
+
+    /**
+     * Search within 20 km around the user's location.
+     */
     const radius = 20000;
-    const parts = (selectors[data.category] ?? []).map((s) => `${s}(around:${radius},${data.lat},${data.lon});`).join("");
-    const query = `[out:json][timeout:25];(${parts});out center tags 80;`;
-    const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      body: "data=" + encodeURIComponent(query),
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "RuralRoots/1.0" },
-    });
+
+    const parts = (selectors[data.category] ?? [])
+      .map(
+        (selector) =>
+          `${selector}(around:${radius},${data.lat},${data.lon});`,
+      )
+      .join("");
+
+    const query =
+      `[out:json][timeout:25];` +
+      `(${parts});` +
+      `out center tags 80;`;
+
+    /**
+     * Get places from OpenStreetMap / Overpass.
+     */
+    const res = await fetch(
+      "https://overpass-api.de/api/interpreter",
+      {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query),
+        headers: {
+          "Content-Type":
+            "application/x-www-form-urlencoded",
+          "User-Agent": "RuralRoots/1.0",
+        },
+      },
+    );
+
     if (!res.ok) {
-      console.error("Overpass failed", res.status, await res.text().catch(() => ""));
+      console.error(
+        "Overpass failed",
+        res.status,
+        await res.text().catch(() => ""),
+      );
+
       throw new Error("Could not load nearby places");
     }
-    const d = (await res.json()) as {
-      elements: { id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
+
+    const osmData = (await res.json()) as {
+      elements: {
+        id: number;
+        lat?: number;
+        lon?: number;
+        center?: {
+          lat: number;
+          lon: number;
+        };
+        tags?: Record<string, string>;
+      }[];
     };
+
+    /**
+     * Convert OpenStreetMap results into our internal format.
+     */
     const seen = new Set<string>();
-    const out: NearbyPlace[] = [];
-    for (const e of d.elements ?? []) {
-      const plat = e.lat ?? e.center?.lat;
-      const plon = e.lon ?? e.center?.lon;
-      const t = e.tags ?? {};
-      const name = t["name"] || t["name:en"];
-      if (plat == null || plon == null || !name) continue;
-      const id = String(e.id);
-      if (seen.has(id)) continue;
+
+    const candidates: Omit<
+      NearbyPlace,
+      "distanceKm"
+    >[] = [];
+
+    for (const element of osmData.elements ?? []) {
+      const lat =
+        element.lat ?? element.center?.lat;
+
+      const lon =
+        element.lon ?? element.center?.lon;
+
+      const tags = element.tags ?? {};
+
+      const name =
+        tags["name"] ||
+        tags["name:en"];
+
+      /**
+       * Ignore places without coordinates or names.
+       */
+      if (
+        lat == null ||
+        lon == null ||
+        !name
+      ) {
+        continue;
+      }
+
+      const id = String(element.id);
+
+      /**
+       * Avoid duplicate OSM objects.
+       */
+      if (seen.has(id)) {
+        continue;
+      }
+
       seen.add(id);
-      const phone = t["phone"] || t["contact:phone"] || t["contact:mobile"];
-      const address = [t["addr:street"], t["addr:village"] || t["addr:city"] || t["addr:place"], t["addr:district"]]
+
+      const phone =
+        tags["phone"] ||
+        tags["contact:phone"] ||
+        tags["contact:mobile"];
+
+      const address = [
+        tags["addr:street"],
+        tags["addr:village"] ||
+          tags["addr:city"] ||
+          tags["addr:place"],
+        tags["addr:district"],
+      ]
         .filter(Boolean)
         .join(", ");
-      out.push({
+
+      candidates.push({
         id,
         name,
-        lat: plat,
-        lon: plon,
-        distanceKm: distance(data.lat, data.lon, plat, plon),
+        lat,
+        lon,
         ...(phone ? { phone } : {}),
         ...(address ? { address } : {}),
       });
     }
-    out.sort((a, b) => a.distanceKm - b.distanceKm);
+
+    /**
+     * Calculate road distances in parallel.
+     *
+     * Previously each OSRM request waited for the previous
+     * request to finish. Promise.all allows the requests to
+     * run concurrently.
+     */
+    const out = await Promise.all(
+      candidates.map(
+        async (
+          place,
+        ): Promise<NearbyPlace> => {
+          const distanceKm =
+            await roadDistance(
+              data.lat,
+              data.lon,
+              place.lat,
+              place.lon,
+            );
+
+          return {
+            ...place,
+            distanceKm,
+          };
+        },
+      ),
+    );
+
+    /**
+     * Sort by actual calculated distance.
+     */
+    out.sort(
+      (a, b) =>
+        a.distanceKm - b.distanceKm,
+    );
+
+    /**
+     * Return only the 25 nearest places.
+     */
     const result = out.slice(0, 25);
-    cache.set(key, { at: Date.now(), data: result });
+
+    /**
+     * Store result in cache.
+     */
+    cache.set(key, {
+      at: Date.now(),
+      data: result,
+    });
+
     return result;
   });

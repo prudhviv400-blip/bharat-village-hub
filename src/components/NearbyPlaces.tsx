@@ -101,7 +101,9 @@ export function NearbyPlaces({ categories, heading }: { categories: NearbyCatego
                   </a>
                 )}
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`}
+                 href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  [p.name, p.address].filter(Boolean).join(", ")
+)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-outline flex-1"

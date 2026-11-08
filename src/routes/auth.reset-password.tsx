@@ -178,6 +178,7 @@ function ResetPasswordPage() {
 
           <Link
             to="/auth"
+            search={{ next: undefined }}
             className="btn-primary mt-6 flex w-full justify-center"
           >
             Back to sign in
@@ -247,6 +248,7 @@ function ResetPasswordPage() {
 
           <Link
             to="/auth"
+            search={{ next: undefined }}
             className="tap flex w-full justify-center text-muted-foreground underline"
           >
             Back to sign in

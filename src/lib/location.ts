@@ -32,6 +32,7 @@ export async function reverseGeocode(
 ): Promise<UserLocation> {
   const res = await fetch(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+    { signal: AbortSignal.timeout(5000) },
   );
 
   const d = (await res.json()) as {
@@ -89,6 +90,7 @@ export async function geocode(
 ): Promise<UserLocation | null> {
   const res = await fetch(
     `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&countryCode=IN`,
+    { signal: AbortSignal.timeout(8000) },
   );
 
   const d = (await res.json()) as {
@@ -124,6 +126,9 @@ export function useLocation() {
   const [error, setError] =
     useState<string | null>(null);
 
+  const [searching, setSearching] =
+    useState(false);
+
   useEffect(() => {
     setLocation(read());
 
@@ -147,22 +152,20 @@ export function useLocation() {
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        try {
-          const location = await reverseGeocode(
-            pos.coords.latitude,
-            pos.coords.longitude,
-          );
+        const coordinates: UserLocation = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          name: "Your area",
+        };
 
-          write(location);
-        } catch {
-          write({
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            name: "Your area",
-          });
-        } finally {
-          setDetecting(false);
-        }
+        // Save coordinates immediately so nearby places can load while the
+        // readable place name is resolved in the background.
+        write(coordinates);
+        setDetecting(false);
+
+        void reverseGeocode(coordinates.lat, coordinates.lon)
+          .then(write)
+          .catch(() => undefined);
       },
       () => {
         setError(
@@ -172,6 +175,8 @@ export function useLocation() {
       },
       {
         timeout: 10000,
+        maximumAge: 60000,
+        enableHighAccuracy: false,
       },
     );
   }, []);
@@ -180,14 +185,21 @@ export function useLocation() {
     async (query: string) => {
       setError(null);
 
-      const found = await geocode(query);
+      setSearching(true);
+      try {
+        const found = await geocode(query);
 
-      if (found) {
-        write(found);
-      } else {
-        setError(
-          "Place not found. Try a nearby town name.",
-        );
+        if (found) {
+          write(found);
+        } else {
+          setError(
+            "Place not found. Try a nearby town name.",
+          );
+        }
+      } catch {
+        setError("Could not search location. Please try again.");
+      } finally {
+        setSearching(false);
       }
     },
     [],
@@ -196,6 +208,7 @@ export function useLocation() {
   return {
     location,
     detecting,
+    searching,
     error,
     detect,
     search,

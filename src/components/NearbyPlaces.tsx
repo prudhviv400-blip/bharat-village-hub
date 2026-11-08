@@ -11,7 +11,7 @@ export type NearbyCategory = { id: string; label: StringKey };
 
 export function LocationField() {
   const t = useT();
-  const { location, detecting, error, detect, search } = useLocation();
+  const { location, detecting, searching, error, detect, search } = useLocation();
   const [query, setQuery] = useState("");
 
   return (
@@ -38,8 +38,9 @@ export function LocationField() {
         <button
           type="submit"
           className="btn-outline whitespace-nowrap"
+          disabled={searching}
         >
-          {t("common.find")}
+          {searching ? `${t("common.loading")}…` : t("common.find")}
         </button>
       </form>
 

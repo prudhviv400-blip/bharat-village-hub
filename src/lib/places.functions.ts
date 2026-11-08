@@ -87,58 +87,6 @@ function straightLineDistance(
   );
 }
 
-/**
- * Get driving distance from OSRM.
- *
- * If OSRM fails for any reason, use straight-line distance
- * instead of breaking the entire nearby-places page.
- */
-async function roadDistance(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-) {
-  try {
-    const url =
-      `https://router.project-osrm.org/route/v1/driving/` +
-      `${lon1},${lat1};${lon2},${lat2}` +
-      `?overview=false`;
-
-    const res = await fetch(url);
-
-    if (!res.ok) {
-      throw new Error(`OSRM request failed: ${res.status}`);
-    }
-
-    const data = (await res.json()) as {
-      routes?: {
-        distance?: number;
-      }[];
-    };
-
-    const meters = data.routes?.[0]?.distance;
-
-    if (typeof meters !== "number") {
-      throw new Error("No route distance returned");
-    }
-
-    return meters / 1000;
-  } catch (error) {
-    console.error(
-      "Road routing failed, using straight-line distance:",
-      error,
-    );
-
-    return straightLineDistance(
-      lat1,
-      lon1,
-      lat2,
-      lon2,
-    );
-  }
-}
-
 const cache = new Map<
   string,
   {
@@ -179,7 +127,7 @@ export const getNearbyPlaces = createServerFn({
       .join("");
 
     const query =
-      `[out:json][timeout:25];` +
+      `[out:json][timeout:15];` +
       `(${parts});` +
       `out center tags 80;`;
 
@@ -196,6 +144,7 @@ export const getNearbyPlaces = createServerFn({
             "application/x-www-form-urlencoded",
           "User-Agent": "RuralRoots/1.0",
         },
+        signal: AbortSignal.timeout(12000),
       },
     );
 
@@ -292,37 +241,18 @@ export const getNearbyPlaces = createServerFn({
       });
     }
 
-    /**
-     * Calculate road distances in parallel.
-     *
-     * Previously each OSRM request waited for the previous
-     * request to finish. Promise.all allows the requests to
-     * run concurrently.
-     */
-    const out = await Promise.all(
-      candidates.map(
-        async (
-          place,
-        ): Promise<NearbyPlace> => {
-          const distanceKm =
-            await roadDistance(
-              data.lat,
-              data.lon,
-              place.lat,
-              place.lon,
-            );
-
-          return {
-            ...place,
-            distanceKm,
-          };
-        },
+    // Straight-line distance avoids one slow routing request per place.
+    // Directions still open Google Maps, which can calculate the road route.
+    const out: NearbyPlace[] = candidates.map((place) => ({
+      ...place,
+      distanceKm: straightLineDistance(
+        data.lat,
+        data.lon,
+        place.lat,
+        place.lon,
       ),
-    );
+    }));
 
-    /**
-     * Sort by actual calculated distance.
-     */
     out.sort(
       (a, b) =>
         a.distanceKm - b.distanceKm,

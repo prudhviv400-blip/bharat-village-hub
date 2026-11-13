@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+Nearby-place searches use a responsive global OpenStreetMap mirror with a bounded fallback and straight-line sorting, avoiding one routing request per result.

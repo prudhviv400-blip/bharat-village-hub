@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type UserLocation = {
   lat: number;
   lon: number;
   name: string;
   state?: string;
+  accuracyMeters?: number;
 };
 
 const KEY = "rr-location";
@@ -46,6 +47,8 @@ export async function reverseGeocode(
       }[];
     };
   };
+
+  if (!res.ok) throw new Error("Could not resolve the location name");
 
   const administrative = d.localityInfo?.administrative ?? [];
 
@@ -89,7 +92,7 @@ export async function geocode(
   query: string,
 ): Promise<UserLocation | null> {
   const res = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&countryCode=IN`,
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=en&countryCode=IN`,
     { signal: AbortSignal.timeout(8000) },
   );
 
@@ -99,17 +102,35 @@ export async function geocode(
       longitude: number;
       name: string;
       admin1?: string;
+      admin2?: string;
     }[];
   };
 
-  const r = d.results?.[0];
+  if (!res.ok) throw new Error("Location search failed");
+
+  const results = d.results ?? [];
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const r =
+    results.find((candidate) =>
+      [candidate.name, candidate.admin2, candidate.admin1]
+        .filter(Boolean)
+        .join(", ")
+        .toLocaleLowerCase() === normalizedQuery,
+    ) ??
+    results.find((candidate) =>
+      [candidate.name, candidate.admin2, candidate.admin1]
+        .filter(Boolean)
+        .join(", ")
+        .toLocaleLowerCase()
+        .includes(normalizedQuery),
+    ) ?? results[0];
 
   if (!r) return null;
 
   return {
     lat: r.latitude,
     lon: r.longitude,
-    name: [r.name, r.admin1]
+    name: [r.name, r.admin2, r.admin1]
       .filter(Boolean)
       .join(", "),
     ...(r.admin1 ? { state: r.admin1 } : {}),
@@ -128,6 +149,8 @@ export function useLocation() {
 
   const [searching, setSearching] =
     useState(false);
+
+  const detectionId = useRef(0);
 
   useEffect(() => {
     setLocation(read());
@@ -150,32 +173,65 @@ export function useLocation() {
     setDetecting(true);
     setError(null);
 
+    const currentDetection = ++detectionId.current;
+
+    const savePosition = (pos: GeolocationPosition, accuracyMeters?: number) => {
+      if (detectionId.current !== currentDetection) return;
+      const coordinates: UserLocation = {
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        name: "Your area",
+        ...(accuracyMeters != null ? { accuracyMeters } : {}),
+      };
+
+      // Coordinates become available to nearby search immediately. Naming
+      // them is a separate, best-effort request and cannot block the results.
+      write(coordinates);
+      void reverseGeocode(coordinates.lat, coordinates.lon)
+        .then((namedLocation) => {
+          const latest = read();
+          if (
+            detectionId.current === currentDetection &&
+            latest?.lat === coordinates.lat &&
+            latest.lon === coordinates.lon
+          ) {
+            write({ ...namedLocation, ...coordinates, name: namedLocation.name });
+          }
+        })
+        .catch(() => undefined);
+    };
+
+    let precisePositionReceived = false;
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const coordinates: UserLocation = {
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude,
-          name: "Your area",
-        };
-
-        // Save coordinates immediately so nearby places can load while the
-        // readable place name is resolved in the background.
-        write(coordinates);
+        if (!precisePositionReceived) {
+          savePosition(pos, pos.coords.accuracy);
+        }
         setDetecting(false);
-
-        void reverseGeocode(coordinates.lat, coordinates.lon)
-          .then(write)
-          .catch(() => undefined);
       },
       () => {
-        setError(
-          "Could not detect location. Please allow access or type your village.",
+        // Some devices cannot provide a quick network-based position. Try
+        // once more with a longer, high-accuracy GPS read.
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            precisePositionReceived = true;
+            savePosition(pos, pos.coords.accuracy);
+            setDetecting(false);
+          },
+          () => {
+            if (detectionId.current !== currentDetection) return;
+            setError(
+              "Could not detect location. Please allow access or type your village.",
+            );
+            setDetecting(false);
+          },
+          { timeout: 12000, maximumAge: 0, enableHighAccuracy: true },
         );
-        setDetecting(false);
       },
       {
-        timeout: 10000,
-        maximumAge: 60000,
+        timeout: 6000,
+        maximumAge: 120000,
         enableHighAccuracy: false,
       },
     );

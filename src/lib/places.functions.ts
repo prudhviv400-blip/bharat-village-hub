@@ -62,6 +62,11 @@ export type NearbyPlace = {
   address?: string;
 };
 
+const overpassEndpoints = [
+  "https://overpass.openstreetmap.fr/api/interpreter",
+  "https://overpass-api.de/api/interpreter",
+];
+
 /**
  * Straight-line distance.
  * Used as a fallback if road routing fails.
@@ -127,38 +132,23 @@ export const getNearbyPlaces = createServerFn({
       .join("");
 
     const query =
-      `[out:json][timeout:15];` +
+      `[out:json][timeout:8];` +
       `(${parts});` +
       `out center tags 80;`;
 
-    /**
-     * Get places from OpenStreetMap / Overpass.
-     */
-    const res = await fetch(
-      "https://overpass-api.de/api/interpreter",
-      {
+    const requestOverpass = async (endpoint: string) => {
+      const res = await fetch(endpoint, {
         method: "POST",
         body: "data=" + encodeURIComponent(query),
         headers: {
-          "Content-Type":
-            "application/x-www-form-urlencoded",
+          "Content-Type": "application/x-www-form-urlencoded",
           "User-Agent": "RuralRoots/1.0",
         },
-        signal: AbortSignal.timeout(12000),
-      },
-    );
+        signal: AbortSignal.timeout(7000),
+      });
 
-    if (!res.ok) {
-      console.error(
-        "Overpass failed",
-        res.status,
-        await res.text().catch(() => ""),
-      );
-
-      throw new Error("Could not load nearby places");
-    }
-
-    const osmData = (await res.json()) as {
+      if (!res.ok) throw new Error(`Overpass responded ${res.status}`);
+      return (await res.json()) as {
       elements: {
         id: number;
         lat?: number;
@@ -170,6 +160,24 @@ export const getNearbyPlaces = createServerFn({
         tags?: Record<string, string>;
       }[];
     };
+    };
+
+    let osmData: Awaited<ReturnType<typeof requestOverpass>> | null = null;
+    let lastError: unknown;
+
+    for (const endpoint of overpassEndpoints) {
+      try {
+        osmData = await requestOverpass(endpoint);
+        if (osmData.elements?.length) break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    if (!osmData) {
+      console.error("All nearby-place map services failed", lastError);
+      throw new Error("Could not load nearby places");
+    }
 
     /**
      * Convert OpenStreetMap results into our internal format.

@@ -67,6 +67,9 @@ export function LocationField() {
           <p className="mt-1 text-xs">
             GPS: {location.lat.toFixed(6)},{" "}
             {location.lon.toFixed(6)}
+            {location.accuracyMeters != null
+              ? ` (±${Math.round(location.accuracyMeters)} m)`
+              : ""}
           </p>
         </div>
       )}
